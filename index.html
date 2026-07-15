@@ -1,13 +1,163 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Steak 30 days challenge</title>
-    <link rel="stylesheet" href="style.css">
+    <title>30 Ngày Thay Đổi - Habit Tracker</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'heading': ['Poppins', 'sans-serif'],
+                        'body': ['Open Sans', 'sans-serif']
+                    },
+                    colors: {
+                        'primary': '#3B82F6',
+                        'secondary': '#60A5FA',
+                        'success': '#10B981',
+                        'cta': '#F97316'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            font-family: 'Open Sans', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
-<body>
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors duration-200">
+    
+    <!-- Header -->
+    <header class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white" id="challengeTitle">30 Ngày Thay Đổi</h1>
+                </div>
+            </div>
+        </div>
+    </header>
 
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-slate-800 rounded-2xl p-8 border border-slate-700 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
+            <p class="text-white font-medium">Đang tải dữ liệu...</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <!-- Progress Card -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-shadow duration-200">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-600 dark:text-slate-400 text-sm font-medium">Tiến Độ</span>
+                    <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <div class="text-3xl font-bold text-slate-900 dark:text-white mb-2" id="overallProgress">0%</div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+                    <div id="progressBar" class="bg-gradient-to-r from-primary to-success h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Current Day Card -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-shadow duration-200">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-600 dark:text-slate-400 text-sm font-medium">Ngày Hiện Tại</span>
+                    <svg class="w-5 h-5 text-cta" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div class="text-3xl font-bold text-slate-900 dark:text-white mb-1" id="currentDay">1</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400" id="currentDate">-</div>
+            </div>
+
+            <!-- Streak Card -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-shadow duration-200">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-600 dark:text-slate-400 text-sm font-medium">Chuỗi Hoàn Thành</span>
+                    <svg class="w-5 h-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
+                    </svg>
+                </div>
+                <div class="text-3xl font-bold text-slate-900 dark:text-white mb-1" id="currentStreak">0</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400">ngày liên tiếp</div>
+            </div>
+        </div>
+
+        <!-- 30 Days Grid -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 mb-8">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6">Hành Trình 30 Ngày</h2>
+            <div id="daysGrid" class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-10 gap-2 sm:gap-3">
+                <!-- Days will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Today's Tasks -->
+        <div id="todayTasks" class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Nhiệm Vụ Hôm Nay</h2>
+                <span class="text-sm text-slate-500 dark:text-slate-400" id="todayTasksProgress">0/0</span>
+            </div>
+            <div id="tasksList" class="space-y-3">
+                <!-- Tasks will be generated by JavaScript -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Day Detail Modal -->
+    <div id="dayModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700">
+            <div class="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 p-6 flex items-center justify-between">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white" id="modalTitle">Ngày 1</h3>
+                <button id="closeModal" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors duration-200 cursor-pointer">
+                    <svg class="w-6 h-6 text-slate-700 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="text-sm text-slate-500 dark:text-slate-400 mb-4" id="modalDate">-</div>
+                <div id="modalTasksList" class="space-y-3">
+                    <!-- Modal tasks will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
 </body>
-<script src="app.js"></script>
 </html>
