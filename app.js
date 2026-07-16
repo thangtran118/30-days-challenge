@@ -234,7 +234,7 @@ class HabitTracker {
         
         for (let day = currentDay; day >= 1; day--) {
             const progress = this.getDayProgress(day);
-            if (progress.percentage === 100) {
+            if (progress.percentage >= 80) { // >=80% = hoàn thành
                 streak++;
             } else {
                 break;
